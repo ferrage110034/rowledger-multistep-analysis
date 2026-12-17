@@ -1,0 +1,62 @@
+{
+  "dataset": "example/measure.csv (6 synthetic rows; reading has one NA; mapped rows 2 and 3 are identical)",
+  "note": "Deterministic local reproduction of the difference between a naive ad-hoc analysis and RowLedger on the SAME data. Not a platform score. The platform runs its own base-vs-skill whiteboard on the fixed cases.",
+  "naive_baseline": {
+    "reading_n": 6,
+    "reading_mean_na_as_zero": 4.0,
+    "reading_sd_na_as_zero": 2.8284271247461903,
+    "test_reading_by_lot": {
+      "method": "pooled_student_na_as_zero",
+      "n": [
+        3,
+        3
+      ],
+      "mean": [
+        3.3333333333333335,
+        4.666666666666667
+      ],
+      "t": -0.5345224838248488,
+      "df": 4,
+      "p_value": 0.6213082950374971,
+      "effect_size": null
+    }
+  },
+  "rowledger": {
+    "reading_n_valid": 5,
+    "reading_missing": 1,
+    "reading_mean": 4.8,
+    "reading_sd": 2.280350850198276,
+    "duplicates_all": [
+      [
+        2,
+        3
+      ]
+    ],
+    "sensitivity_first_only_n": 5,
+    "test_reading_by_lot": {
+      "method": "welch",
+      "n": [
+        3,
+        2
+      ],
+      "mean": [
+        3.3333333333333335,
+        7.0
+      ],
+      "t": -3.05085107923876,
+      "df": 1.8988764044943816,
+      "p_value": 0.09880961378188179,
+      "effect_size": "cohen_d",
+      "effect_value": -2.9398736610366685,
+      "mean_difference_ci95": [
+        -9.110887840049227,
+        1.777554506715894
+      ]
+    }
+  },
+  "observed_differences": [
+    "naive casts NA to 0 -> reading mean 4.0 with n=6; RowLedger excludes it -> mean 4.8 with valid n=5 (sample size and center both wrong in baseline).",
+    "naive keeps the duplicated mapped row silently; RowLedger reports the duplicate group and a \"first-only\" sensitivity n=5 without deleting data.",
+    "naive uses pooled Student t and reports no effect size / CI; RowLedger reports Welch t, Cohen d and a 95% CI for the mean difference."
+  ]
+}
